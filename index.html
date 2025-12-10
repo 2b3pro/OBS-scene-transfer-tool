@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>OBS Scene Collection Management Tool</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;500;700&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        // Energetic Streamer Hub palette
+                        "primary": "var(--indigo-dark)",        // Deep, rich indigo background
+                        "secondary": "var(--indigo-medium)",    // For secondary elements, slightly lighter indigo
+                        "tertiary": "var(--indigo-light)",      // For tertiary elements, even lighter indigo
+                        "text-light": "var(--off-white)",       // Luminous off-white text
+                        "text-dark": "var(--off-white)",        // Luminous off-white text (same for dark mode)
+                        "background-light": "var(--indigo-dark)", // Deep, rich indigo background for overall body
+                        "background-dark": "var(--indigo-dark)", // Deep, rich indigo background for overall body
+                        "accent-green": "var(--lime-neon)",     // Striking, almost neon lime green for interactive elements and highlights
+                        "border-light": "var(--indigo-border)", // Darker border color
+                        "border-dark": "var(--indigo-border)",  // Darker border color
+                        "gray-text": "var(--off-white-60)"
+                    },
+                    fontFamily: {
+                        "display": ["Comfortaa", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.5rem", "lg": "0.75rem",
+                        "xl": "1rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+    <style type="text/tailwindcss">
+        :root {
+      --indigo-dark: #0F0529;--indigo-medium: #1A0D3E;--indigo-light: #2C1A57;--off-white: #F0F8FF;--off-white-60: rgba(240, 248, 255, 0.6);--lime-neon: #32FF00;--indigo-border: #442E82;--scroll-thumb: #442E82;--scroll-track: #1A0D3E;}
+    body {
+      font-family: "Comfortaa", sans-serif;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+    }
+    .checkbox-custom:checked {
+      background-image: url(https://lh3.googleusercontent.com/aida-public/AB6AXuDu99yFf7yIr3v8QOKC9t8-DI6eF9pud0nuiO3dpHlu0Rm1Gfjq4hTKTgK0U6P4usGC3h6uhv8rW_S2Rj91wkrG90Ue9FXp_ZZT_E0CAzxCK7fAPEKWjFRdugG2HFsx2VLqfiuFRGQYkeSND7M6Z6fiOlJq8AmrEQz2gK3S0NKyu6vc-ESBqognsxL9vdxPkzOVIDgHNSwX4-TR9sBnAaxrYaA48auAPqajivcu63jB2xEFYqNBWmNkL1Y6on608uzkUnpi4v9uwdA);
+      border-color: var(--lime-neon);
+      background-color: var(--lime-neon);
+    }
+    .dark .checkbox-custom:checked {
+      border-color: var(--lime-neon);
+      background-color: var(--lime-neon);
+    }.scrollable-list {
+      scrollbar-width: thin;scrollbar-color: var(--scroll-thumb) var(--scroll-track);}
+    .scrollable-list::-webkit-scrollbar {
+      width: 8px;
+    }
+    .scrollable-list::-webkit-scrollbar-track {
+      background: var(--scroll-track);
+    }
+    .scrollable-list::-webkit-scrollbar-thumb {
+      background-color: var(--scroll-thumb);
+      border-radius: 4px;
+      border: 2px solid var(--scroll-track);
+    }
+    
+    /* Drag and Drop States */
+    .drag-over {
+        border-color: var(--lime-neon) !important;
+        background-color: rgba(50, 255, 0, 0.1) !important;
+    }
+</style>
+</head>
+
+<body class="bg-primary font-display text-text-dark overflow-hidden">
+    <div class="relative flex min-h-screen w-full flex-col">
+        <div class="flex h-full grow flex-col">
+            <div class="flex flex-1 justify-center">
+                <div class="flex w-full flex-1 flex-col bg-secondary">
+                    <header
+                        class="flex items-center justify-between whitespace-nowrap border-b border-solid border-border-dark px-6 py-4">
+                        <div class="flex items-center gap-4 text-text-dark">
+                            <h1 class="text-xl font-bold tracking-tight">OBS Scene Collection Transfer</h1>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="document.getElementById('help-modal').classList.remove('hidden')"
+                                class="flex h-10 w-10 cursor-pointer items-center justify-center overflow-hidden bg-indigo-light/30 text-text-dark rounded-full transition-colors hover:bg-indigo-light">
+                                <span class="material-symbols-outlined text-xl">help</span>
+                            </button>
+                        </div>
+                    </header>
+                    <main class="flex flex-1 flex-row p-6 gap-6 h-[calc(100vh-80px)]">
+
+                        <!-- Collection A (Left) -->
+                        <div class="flex flex-1 flex-col gap-4 min-w-[30%]">
+                            <div class="flex items-center justify-between">
+                                <h2 class="text-text-dark text-xl font-bold tracking-tight">Collection A (Source)</h2>
+                                <button onclick="app.resetCollection('A')"
+                                    class="hidden flex items-center justify-center h-8 px-3 bg-red-500/20 text-red-400 text-xs font-bold rounded hover:bg-red-500 hover:text-white transition-colors"
+                                    id="reset-A">
+                                    Clear
+                                </button>
+                            </div>
+
+                            <!-- Drop Zone A -->
+                            <div id="drop-zone-A"
+                                class="flex flex-1 flex-col items-center justify-center p-8 bg-indigo-light/20 rounded-lg border-2 border-dashed border-border-dark transition-all duration-200">
+                                <div class="text-center space-y-4">
+                                    <span class="material-symbols-outlined text-4xl text-gray-text">upload_file</span>
+                                    <div>
+                                        <p class="text-lg font-bold text-text-dark">Drop Collection A Here</p>
+                                        <p class="text-sm text-gray-text mt-1">.json files only</p>
+                                    </div>
+                                    <input type="file" id="file-input-A" class="hidden" accept=".json">
+                                    <button onclick="document.getElementById('file-input-A').click()"
+                                        class="px-4 py-2 bg-lime-neon text-primary text-sm font-bold rounded hover:bg-lime-neon/90 transition-colors">
+                                        Browse File
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Content A (Hidden by default) -->
+                            <div id="content-A" class="hidden flex flex-1 flex-col gap-4 h-full overflow-hidden">
+                                <div class="flex justify-between items-center bg-tertiary p-2 rounded px-4">
+                                    <span class="font-bold truncate" id="name-A">Collection Name</span>
+                                    <span class="text-xs text-gray-text" id="stats-A">0 Scenes</span>
+                                </div>
+                                <div class="flex flex-1 gap-4 overflow-hidden">
+                                    <!-- Scenes A -->
+                                    <div
+                                        class="flex flex-1 flex-col border border-border-dark bg-secondary rounded-lg overflow-hidden">
+                                        <div class="bg-indigo-light/30 p-3 space-y-2">
+                                            <div class="flex justify-between items-center">
+                                                <h3 class="font-medium text-sm">Scenes</h3>
+                                                <div class="flex gap-2">
+                                                    <button onclick="app.selectAllScenes('A')"
+                                                        class="text-xs text-lime-neon hover:underline">All</button>
+                                                    <button onclick="app.deselectAllScenes('A')"
+                                                        class="text-xs text-lime-neon hover:underline">None</button>
+                                                </div>
+                                            </div>
+                                            <input type="search" oninput="app.filterScenes('A', this.value)"
+                                                placeholder="Filter..."
+                                                class="w-full text-xs bg-tertiary border-border-dark rounded px-2 py-1 focus:ring-1 focus:ring-lime-neon focus:outline-none">
+                                        </div>
+                                        <ul id="list-scenes-A" class="flex-1 overflow-y-auto scrollable-list text-sm">
+                                            <!-- filled by js -->
+                                        </ul>
+                                    </div>
+                                    <!-- Sources A -->
+                                    <div
+                                        class="flex flex-1 flex-col border border-border-dark bg-secondary rounded-lg overflow-hidden">
+                                        <div class="bg-indigo-light/30 p-3 space-y-2">
+                                            <div class="flex justify-between items-center">
+                                                <h3 class="font-medium text-sm">Sources</h3>
+                                                <div class="flex gap-2">
+                                                    <button onclick="app.selectAllSources('A')"
+                                                        class="text-xs text-lime-neon hover:underline">All</button>
+                                                    <button onclick="app.deselectAllSources('A')"
+                                                        class="text-xs text-lime-neon hover:underline">None</button>
+                                                </div>
+                                            </div>
+                                            <input type="search" oninput="app.filterSources('A', this.value)"
+                                                placeholder="Filter..."
+                                                class="w-full text-xs bg-tertiary border-border-dark rounded px-2 py-1 focus:ring-1 focus:ring-lime-neon focus:outline-none">
+                                        </div>
+                                        <ul id="list-sources-A" class="flex-1 overflow-y-auto scrollable-list text-sm">
+                                            <!-- filled by js -->
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Center Controls -->
+                        <div class="flex flex-col items-center justify-center gap-6 w-16">
+                            <button onclick="app.transferToB()" aria-label="Transfer to B"
+                                class="flex h-12 w-12 items-center justify-center bg-lime-neon text-primary hover:bg-lime-neon/80 transition-transform active:scale-95 rounded-full shadow-lg">
+                                <span class="material-symbols-outlined text-3xl">arrow_forward</span>
+                            </button>
+                            <!-- Future: Transfer to A -->
+                        </div>
+
+                        <!-- Collection B (Right) -->
+                        <div class="flex flex-1 flex-col gap-4 min-w-[30%]">
+                            <div class="flex items-center justify-between">
+                                <h2 class="text-text-dark text-xl font-bold tracking-tight">Collection B (Destination)
+                                </h2>
+                                <div class="flex gap-2">
+                                    <button onclick="app.exportCollection('B')" id="save-B"
+                                        class="hidden flex items-center justify-center h-8 px-3 bg-lime-neon text-primary text-xs font-bold rounded hover:bg-white transition-colors">
+                                        Save JSON
+                                    </button>
+                                    <button onclick="app.resetCollection('B')" id="reset-B"
+                                        class="hidden flex items-center justify-center h-8 px-3 bg-red-500/20 text-red-400 text-xs font-bold rounded hover:bg-red-500 hover:text-white transition-colors">
+                                        Clear
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Drop Zone B -->
+                            <div id="drop-zone-B"
+                                class="flex flex-1 flex-col items-center justify-center p-8 bg-indigo-light/20 rounded-lg border-2 border-dashed border-border-dark transition-all duration-200">
+                                <div class="text-center space-y-4">
+                                    <span class="material-symbols-outlined text-4xl text-gray-text">upload_file</span>
+                                    <div>
+                                        <p class="text-lg font-bold text-text-dark">Drop Collection B Here</p>
+                                        <p class="text-sm text-gray-text mt-1">.json files only</p>
+                                    </div>
+                                    <input type="file" id="file-input-B" class="hidden" accept=".json">
+                                    <button onclick="document.getElementById('file-input-B').click()"
+                                        class="px-4 py-2 bg-lime-neon text-primary text-sm font-bold rounded hover:bg-lime-neon/90 transition-colors">
+                                        Browse File
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Content B (Hidden by default) -->
+                            <div id="content-B" class="hidden flex flex-1 flex-col gap-4 h-full overflow-hidden">
+                                <div class="flex justify-between items-center bg-tertiary p-2 rounded px-4">
+                                    <span class="font-bold truncate" id="name-B">Collection Name</span>
+                                    <span class="text-xs text-gray-text" id="stats-B">0 Scenes</span>
+                                </div>
+                                <div class="flex flex-1 gap-4 overflow-hidden">
+                                    <!-- Scenes B -->
+                                    <div
+                                        class="flex flex-1 flex-col border border-border-dark bg-secondary rounded-lg overflow-hidden">
+                                        <div class="bg-indigo-light/30 p-3 space-y-2">
+                                            <div class="flex justify-between items-center">
+                                                <h3 class="font-medium text-sm">Scenes</h3>
+                                                <div class="flex gap-2">
+                                                    <!-- B Scene Selection is for "Target Scene" context -->
+                                                    <span
+                                                        class="text-[10px] text-gray-text uppercase tracking-wider">Target
+                                                        Node</span>
+                                                </div>
+                                            </div>
+                                            <input type="search" oninput="app.filterScenes('B', this.value)"
+                                                placeholder="Filter..."
+                                                class="w-full text-xs bg-tertiary border-border-dark rounded px-2 py-1 focus:ring-1 focus:ring-lime-neon focus:outline-none">
+                                        </div>
+                                        <ul id="list-scenes-B" class="flex-1 overflow-y-auto scrollable-list text-sm">
+                                            <!-- filled by js -->
+                                        </ul>
+                                    </div>
+                                    <!-- Sources B -->
+                                    <div
+                                        class="flex flex-1 flex-col border border-border-dark bg-secondary rounded-lg overflow-hidden">
+                                        <div class="bg-indigo-light/30 p-3 space-y-2">
+                                            <div class="flex justify-between items-center">
+                                                <h3 class="font-medium text-sm">Sources</h3>
+                                            </div>
+                                            <input type="search" oninput="app.filterSources('B', this.value)"
+                                                placeholder="Filter..."
+                                                class="w-full text-xs bg-tertiary border-border-dark rounded px-2 py-1 focus:ring-1 focus:ring-lime-neon focus:outline-none">
+                                        </div>
+                                        <ul id="list-sources-B" class="flex-1 overflow-y-auto scrollable-list text-sm">
+                                            <!-- filled by js -->
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </main>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal-overlay" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+        <!-- Conflict Modal will be injected here -->
+        <div id="conflict-modal"
+            class="hidden bg-secondary border border-border-dark rounded-xl max-w-lg w-full p-6 shadow-2xl">
+            <h3 class="text-xl font-bold mb-4">Conflict Detected</h3>
+            <p id="conflict-msg" class="text-gray-text mb-6">Source X already exists.</p>
+            <div class="flex flex-col gap-3" id="conflict-actions">
+                <!-- buttons injected by js -->
+            </div>
+        </div>
+    </div>
+
+    <div id="help-modal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4"
+        onclick="this.classList.add('hidden')">
+        <div class="bg-secondary border border-border-dark rounded-xl max-w-2xl w-full p-8 shadow-2xl"
+            onclick="event.stopPropagation()">
+            <h2 class="text-2xl font-bold mb-4 text-lime-neon">How to Use</h2>
+            <ul class="space-y-3 list-disc pl-5 text-gray-text">
+                <li>Drag and drop your OBS JSON files into the A and B zones.</li>
+                <li>Select specific Scenes or Sources in Collection A to transfer.</li>
+                <li><strong>Scene Transfer:</strong> Transfers the scene and all its dependent sources.</li>
+                <li><strong>Source Item Transfer:</strong> Select sources in A + Select a Target Scene in B to inject
+                    them directly into that scene.</li>
+                <li><strong>Safety:</strong> Original files are never modified. Click "Save JSON" to download the
+                    result.</li>
+            </ul>
+            <div class="mt-8 flex justify-end">
+                <button onclick="document.getElementById('help-modal').classList.add('hidden')"
+                    class="px-6 py-2 bg-indigo-light hover:bg-indigo-medium rounded text-text-dark font-bold">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
