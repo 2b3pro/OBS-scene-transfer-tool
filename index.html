@@ -80,14 +80,52 @@
         border-color: var(--lime-neon) !important;
         background-color: rgba(50, 255, 0, 0.1) !important;
     }
+
+    /* Draggable items */
+    .draggable-item {
+        cursor: grab;
+    }
+    .draggable-item:active {
+        cursor: grabbing;
+    }
+    .dragging {
+        opacity: 0.5;
+    }
+
+    /* Drop target highlight */
+    .drop-target {
+        background-color: rgba(50, 255, 0, 0.2) !important;
+        border-left: 3px solid var(--lime-neon) !important;
+    }
+
+    /* Newly added item highlight */
+    .newly-added {
+        background-color: rgba(50, 255, 0, 0.15) !important;
+        border-left: 2px solid var(--lime-neon);
+    }
+
+    /* Reorder drop indicator */
+    .reorder-above {
+        border-top: 2px solid var(--lime-neon) !important;
+    }
+    .reorder-below {
+        border-bottom: 2px solid var(--lime-neon) !important;
+    }
+
+    /* Merge drop target (drop ON a scene to merge sources) */
+    .drop-merge {
+        background-color: rgba(50, 255, 0, 0.25) !important;
+        border-left: 3px solid var(--lime-neon) !important;
+        box-shadow: inset 0 0 10px rgba(50, 255, 0, 0.2);
+    }
 </style>
 </head>
 
 <body class="bg-primary font-display text-text-dark overflow-hidden">
-    <div class="relative flex min-h-screen w-full flex-col">
+    <div class="relative flex h-screen w-full flex-col">
         <div class="flex h-full grow flex-col">
-            <div class="flex flex-1 justify-center">
-                <div class="flex w-full flex-1 flex-col bg-secondary">
+            <div class="flex flex-1 justify-center min-h-0">
+                <div class="flex w-full flex-1 flex-col bg-secondary min-h-0 overflow-hidden">
                     <header
                         class="flex items-center justify-between whitespace-nowrap border-b border-solid border-border-dark px-6 py-4">
                         <div class="flex items-center gap-4 text-text-dark">
@@ -100,17 +138,25 @@
                             </button>
                         </div>
                     </header>
-                    <main class="flex flex-1 flex-row p-6 gap-6 h-[calc(100vh-80px)]">
+                    <main class="flex flex-1 flex-row p-6 gap-6 min-h-0 overflow-hidden">
 
                         <!-- Collection A (Left) -->
-                        <div class="flex flex-1 flex-col gap-4 min-w-[30%]">
+                        <div class="flex flex-[2] flex-col gap-4 min-w-[30%] min-h-0">
                             <div class="flex items-center justify-between">
                                 <h2 class="text-text-dark text-xl font-bold tracking-tight">Collection A (Source)</h2>
-                                <button onclick="app.resetCollection('A')"
-                                    class="hidden flex items-center justify-center h-8 px-3 bg-red-500/20 text-red-400 text-xs font-bold rounded hover:bg-red-500 hover:text-white transition-colors"
-                                    id="reset-A">
-                                    Clear
-                                </button>
+                                <div class="flex gap-2">
+                                    <button onclick="app.revertCollection('A')" id="revert-A"
+                                        class="hidden flex items-center justify-center h-8 px-3 bg-indigo-light text-gray-text text-xs font-bold rounded hover:bg-indigo-light/80 hover:text-white transition-colors"
+                                        title="Revert to original file">
+                                        <span class="material-symbols-outlined text-[16px] mr-1">history</span>
+                                        Revert
+                                    </button>
+                                    <button onclick="app.resetCollection('A')"
+                                        class="hidden flex items-center justify-center h-8 px-3 bg-red-500/20 text-red-400 text-xs font-bold rounded hover:bg-red-500 hover:text-white transition-colors"
+                                        id="reset-A">
+                                        Clear
+                                    </button>
+                                </div>
                             </div>
 
                             <!-- Drop Zone A -->
@@ -131,36 +177,33 @@
                             </div>
 
                             <!-- Content A (Hidden by default) -->
-                            <div id="content-A" class="hidden flex flex-1 flex-col gap-4 h-full overflow-hidden">
+                            <div id="content-A" class="hidden flex flex-1 flex-col gap-4 overflow-hidden min-h-0">
                                 <div class="flex justify-between items-center bg-tertiary p-2 rounded px-4">
                                     <span class="font-bold truncate" id="name-A">Collection Name</span>
                                     <span class="text-xs text-gray-text" id="stats-A">0 Scenes</span>
                                 </div>
-                                <div class="flex flex-1 gap-4 overflow-hidden">
+                                <div class="flex flex-1 gap-4 overflow-hidden min-h-0">
                                     <!-- Scenes A -->
                                     <div
-                                        class="flex flex-1 flex-col border border-border-dark bg-secondary rounded-lg overflow-hidden">
+                                        class="flex flex-1 flex-col border border-border-dark bg-secondary rounded-lg overflow-hidden min-h-0">
                                         <div class="bg-indigo-light/30 p-3 space-y-2">
                                             <div class="flex justify-between items-center">
                                                 <h3 class="font-medium text-sm">Scenes</h3>
                                                 <div class="flex gap-2">
-                                                    <button onclick="app.selectAllScenes('A')"
-                                                        class="text-xs text-lime-neon hover:underline">All</button>
-                                                    <button onclick="app.deselectAllScenes('A')"
-                                                        class="text-xs text-lime-neon hover:underline">None</button>
+                                                    <!-- Single selection only -->
                                                 </div>
                                             </div>
                                             <input type="search" oninput="app.filterScenes('A', this.value)"
                                                 placeholder="Filter..."
                                                 class="w-full text-xs bg-tertiary border-border-dark rounded px-2 py-1 focus:ring-1 focus:ring-lime-neon focus:outline-none">
                                         </div>
-                                        <ul id="list-scenes-A" class="flex-1 overflow-y-auto scrollable-list text-sm">
+                                        <ul id="list-scenes-A" class="flex-1 overflow-y-auto scrollable-list text-sm max-h-full">
                                             <!-- filled by js -->
                                         </ul>
                                     </div>
                                     <!-- Sources A -->
                                     <div
-                                        class="flex flex-1 flex-col border border-border-dark bg-secondary rounded-lg overflow-hidden">
+                                        class="flex flex-1 flex-col border border-border-dark bg-secondary rounded-lg overflow-hidden min-h-0">
                                         <div class="bg-indigo-light/30 p-3 space-y-2">
                                             <div class="flex justify-between items-center">
                                                 <h3 class="font-medium text-sm">Sources</h3>
@@ -175,7 +218,7 @@
                                                 placeholder="Filter..."
                                                 class="w-full text-xs bg-tertiary border-border-dark rounded px-2 py-1 focus:ring-1 focus:ring-lime-neon focus:outline-none">
                                         </div>
-                                        <ul id="list-sources-A" class="flex-1 overflow-y-auto scrollable-list text-sm">
+                                        <ul id="list-sources-A" class="flex-1 overflow-y-auto scrollable-list text-sm max-h-full">
                                             <!-- filled by js -->
                                         </ul>
                                     </div>
@@ -183,24 +226,23 @@
                             </div>
                         </div>
 
-                        <!-- Center Controls -->
-                        <div class="flex flex-col items-center justify-center gap-6 w-16">
-                            <button onclick="app.transferToB()" aria-label="Transfer to B"
-                                class="flex h-12 w-12 items-center justify-center bg-lime-neon text-primary hover:bg-lime-neon/80 transition-transform active:scale-95 rounded-full shadow-lg">
-                                <span class="material-symbols-outlined text-3xl">arrow_forward</span>
-                            </button>
-                            <!-- Future: Transfer to A -->
-                        </div>
-
                         <!-- Collection B (Right) -->
-                        <div class="flex flex-1 flex-col gap-4 min-w-[30%]">
+                        <div class="flex flex-[2] flex-col gap-4 min-w-[30%] min-h-0">
                             <div class="flex items-center justify-between">
-                                <h2 class="text-text-dark text-xl font-bold tracking-tight">Collection B (Destination)
-                                </h2>
+                                <div class="flex items-center gap-2">
+                                    <h2 class="text-text-dark text-xl font-bold tracking-tight">Collection B (Destination)</h2>
+                                    <span id="unsaved-indicator-B" class="hidden px-2 py-0.5 text-[10px] font-bold bg-yellow-500/20 text-yellow-400 rounded animate-pulse">UNSAVED</span>
+                                </div>
                                 <div class="flex gap-2">
-                                    <button onclick="app.exportCollection('B')" id="save-B"
-                                        class="hidden flex items-center justify-center h-8 px-3 bg-lime-neon text-primary text-xs font-bold rounded hover:bg-white transition-colors">
-                                        Save JSON
+                                    <button onclick="app.undo()" id="undo-B"
+                                        class="hidden flex items-center justify-center h-8 px-3 bg-indigo-light text-gray-text text-xs font-bold rounded hover:bg-indigo-light/80 hover:text-white transition-colors"
+                                        title="Undo last action">
+                                        <span class="material-symbols-outlined text-[16px] mr-1">undo</span>
+                                        Undo
+                                    </button>
+                                    <button onclick="app.saveCollection()" id="save-B"
+                                        class="hidden flex items-center justify-center h-8 px-3 bg-accent-green text-black text-xs font-bold rounded hover:bg-white hover:text-black transition-colors">
+                                        Save
                                     </button>
                                     <button onclick="app.resetCollection('B')" id="reset-B"
                                         class="hidden flex items-center justify-center h-8 px-3 bg-red-500/20 text-red-400 text-xs font-bold rounded hover:bg-red-500 hover:text-white transition-colors">
@@ -227,45 +269,52 @@
                             </div>
 
                             <!-- Content B (Hidden by default) -->
-                            <div id="content-B" class="hidden flex flex-1 flex-col gap-4 h-full overflow-hidden">
+                            <div id="content-B" class="hidden flex flex-1 flex-col gap-4 overflow-hidden min-h-0">
                                 <div class="flex justify-between items-center bg-tertiary p-2 rounded px-4">
-                                    <span class="font-bold truncate" id="name-B">Collection Name</span>
+                                    <span class="font-bold truncate cursor-pointer hover:text-lime-neon transition-colors" id="name-B" ondblclick="app.editCollectionName('B')" title="Double-click to edit">Collection Name</span>
                                     <span class="text-xs text-gray-text" id="stats-B">0 Scenes</span>
                                 </div>
-                                <div class="flex flex-1 gap-4 overflow-hidden">
+                                <div class="flex flex-1 gap-4 overflow-hidden min-h-0">
                                     <!-- Scenes B -->
                                     <div
-                                        class="flex flex-1 flex-col border border-border-dark bg-secondary rounded-lg overflow-hidden">
+                                        class="flex flex-1 flex-col border border-border-dark bg-secondary rounded-lg overflow-hidden min-h-0">
                                         <div class="bg-indigo-light/30 p-3 space-y-2">
                                             <div class="flex justify-between items-center">
                                                 <h3 class="font-medium text-sm">Scenes</h3>
                                                 <div class="flex gap-2">
-                                                    <!-- B Scene Selection is for "Target Scene" context -->
-                                                    <span
-                                                        class="text-[10px] text-gray-text uppercase tracking-wider">Target
-                                                        Node</span>
+                                                    <button onclick="app.createBlankScene()" class="text-xs text-lime-neon hover:underline flex items-center gap-1" title="Create blank scene (separator)">
+                                                        <span class="material-symbols-outlined text-[14px]">add</span>New
+                                                    </button>
                                                 </div>
                                             </div>
-                                            <input type="search" oninput="app.filterScenes('B', this.value)"
-                                                placeholder="Filter..."
-                                                class="w-full text-xs bg-tertiary border-border-dark rounded px-2 py-1 focus:ring-1 focus:ring-lime-neon focus:outline-none">
+                                            <div class="flex items-center gap-2">
+                                                <input type="search" oninput="app.filterScenes('B', this.value)"
+                                                    placeholder="Filter..."
+                                                    class="flex-1 text-xs bg-tertiary border-border-dark rounded px-2 py-1 focus:ring-1 focus:ring-lime-neon focus:outline-none">
+                                                <label class="flex items-center gap-1 text-xs text-gray-text cursor-pointer whitespace-nowrap" title="Show utility scenes (starting with gear icon)">
+                                                    <input type="checkbox" onchange="app.toggleUtilityScenes()" class="checkbox-custom h-3 w-3 bg-transparent border-gray-500 rounded focus:ring-lime-neon text-lime-neon">
+                                                    <span class="material-symbols-outlined text-[12px]">settings</span>
+                                                </label>
+                                            </div>
                                         </div>
-                                        <ul id="list-scenes-B" class="flex-1 overflow-y-auto scrollable-list text-sm">
+                                        <ul id="list-scenes-B" class="flex-1 overflow-y-auto scrollable-list text-sm max-h-full">
                                             <!-- filled by js -->
                                         </ul>
                                     </div>
                                     <!-- Sources B -->
                                     <div
-                                        class="flex flex-1 flex-col border border-border-dark bg-secondary rounded-lg overflow-hidden">
+                                        class="flex flex-1 flex-col border border-border-dark bg-secondary rounded-lg overflow-hidden min-h-0">
                                         <div class="bg-indigo-light/30 p-3 space-y-2">
                                             <div class="flex justify-between items-center">
                                                 <h3 class="font-medium text-sm">Sources</h3>
+                                                <div class="flex gap-2">
+                                                </div>
                                             </div>
                                             <input type="search" oninput="app.filterSources('B', this.value)"
                                                 placeholder="Filter..."
                                                 class="w-full text-xs bg-tertiary border-border-dark rounded px-2 py-1 focus:ring-1 focus:ring-lime-neon focus:outline-none">
                                         </div>
-                                        <ul id="list-sources-B" class="flex-1 overflow-y-auto scrollable-list text-sm">
+                                        <ul id="list-sources-B" class="flex-1 overflow-y-auto scrollable-list text-sm max-h-full">
                                             <!-- filled by js -->
                                         </ul>
                                     </div>
@@ -312,6 +361,42 @@
             </div>
         </div>
     </div>
+
+    <!-- Debug Panel -->
+    <div id="debug-panel" class="hidden fixed bottom-0 right-0 w-[500px] h-[300px] bg-black/95 border-l border-t border-indigo-border z-50 flex flex-col">
+        <div class="flex items-center justify-between px-3 py-2 bg-indigo-dark border-b border-indigo-border">
+            <span class="text-xs font-bold text-lime-neon">Debug Log</span>
+            <div class="flex gap-2">
+                <button onclick="app.copyDebugLog()" class="text-xs text-gray-400 hover:text-white">Copy</button>
+                <button onclick="app.clearDebugLog()" class="text-xs text-gray-400 hover:text-white">Clear</button>
+                <button onclick="app.toggleDebugPanel()" class="text-xs text-gray-400 hover:text-white">Close</button>
+            </div>
+        </div>
+        <div id="debug-log" class="flex-1 overflow-y-auto p-2 font-mono text-[10px] leading-relaxed"></div>
+    </div>
+    <button onclick="app.toggleDebugPanel()" id="debug-toggle"
+        class="fixed bottom-4 right-4 z-40 px-3 py-1 bg-indigo-dark border border-indigo-border rounded text-xs text-gray-400 hover:text-lime-neon hover:border-lime-neon transition-colors">
+        Debug
+    </button>
+
+    <!-- Footer -->
+    <footer class="fixed bottom-0 left-0 right-0 z-30 bg-indigo-dark/90 border-t border-indigo-border px-4 py-2">
+        <div class="flex items-center justify-center gap-4 text-[11px] text-gray-text">
+            <span>&copy; 2025 <a href="https://2b3.pro" target="_blank" class="hover:text-accent-green transition-colors">2B3 PRODUCTIONS LLC</a></span>
+            <span class="text-indigo-border">|</span>
+            <span>MIT License</span>
+            <span class="text-indigo-border">|</span>
+            <a href="https://github.com/2b3pro/OBS-scene-transfer-tool" target="_blank" class="hover:text-accent-green transition-colors flex items-center gap-1">
+                <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                GitHub
+            </a>
+            <span class="text-indigo-border">|</span>
+            <a href="https://paypal.me/2b3/5" target="_blank" class="hover:text-accent-green transition-colors flex items-center gap-1">
+                <span class="text-yellow-400">&#9749;</span>
+                Buy me a coffee!
+            </a>
+        </div>
+    </footer>
 
     <script src="app.js"></script>
 </body>
